@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "kira.nitro",
+  "name": "Nitro",
+  "version": "0.1.0",
+  "author": "Kirubel Sentayehu",
+  "description": "Temperatures, fan speeds, performance mode and fan control for the Acer Nitro AN515-58",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Nitro",
+    "description": "Temperatures, fan speeds, performance mode and fan control",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
