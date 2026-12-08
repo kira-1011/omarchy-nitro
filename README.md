@@ -11,7 +11,9 @@ in the spirit of the NitroSense app the laptop ships with on Windows:
 
 ![The panel: CPU, system and GPU temperature, both fan speeds, the performance mode, and the fan mode](docs/panel.png)
 
-It adds a fan icon to the top bar. Click it to open the panel.
+It adds a fan icon to the top bar, with the processor's temperature beside it.
+Both turn the theme's alert colour at 85 °C and stay that way until it has
+cooled below 80 °C. Click the icon to open the panel.
 
 ## Requirements
 

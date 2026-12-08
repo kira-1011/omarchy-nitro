@@ -38,6 +38,23 @@ Panel {
   })
   readonly property color dim: Qt.darker(Commons.Color.popups.text, 1.5)
 
+  // The processor's temperature, shown beside the bar icon. It is read from
+  // the kernel's file every few seconds rather than by status.sh, which is
+  // only run while the panel is open.
+  property string temperatureFile: ""
+  property int barTemp: 0
+  // Hot from hotAt up, and until it has cooled a few degrees below, so the
+  // colour does not flicker at the line.
+  readonly property int hotAt: 85
+  readonly property int coolAt: 80
+  property bool hot: false
+  readonly property real openPanelIndicatorWidth: button.labelText !== "" ? button.paintedContentWidth : 0
+
+  onBarTempChanged: {
+    if (barTemp >= hotAt) hot = true
+    else if (barTemp < coolAt) hot = false
+  }
+
   function refresh() {
     if (!statusProc.running) statusProc.running = true
   }
@@ -79,6 +96,33 @@ Panel {
     }
   }
 
+  // Which hwmon the processor's sensor is differs from boot to boot.
+  Process {
+    running: true
+    command: ["bash", "-c", "for f in /sys/devices/platform/coretemp.0/hwmon/hwmon*/temp1_input; do [[ -r $f ]] && echo \"$f\" && break; done"]
+    stdout: StdioCollector {
+      onStreamFinished: root.temperatureFile = text.trim()
+    }
+  }
+
+  FileView {
+    id: temperature
+    path: root.temperatureFile
+    blockLoading: true
+    printErrors: false
+    onLoaded: {
+      var value = parseInt(text(), 10)
+      if (!isNaN(value)) root.barTemp = Math.round(value / 1000)
+    }
+  }
+
+  Timer {
+    interval: 3000
+    repeat: true
+    running: root.temperatureFile !== ""
+    onTriggered: temperature.reload()
+  }
+
   // Read while the panel is open, and once just after anything is changed.
   Timer {
     interval: 2000
@@ -102,6 +146,8 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: "󰈐"
+    labelText: root.barTemp > 0 && !vertical ? root.barTemp + "°" : ""
+    foreground: root.hot ? activeColor : (root.bar ? root.bar.barForeground : Commons.Color.foreground)
     onPressed: function(b) { root.toggle() }
   }
 
