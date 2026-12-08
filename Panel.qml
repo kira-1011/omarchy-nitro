@@ -234,8 +234,16 @@ Panel {
           width: parent.width
           options: root.modeOptions
           value: root.reading.platform || ""
+          // The mode file sets the laptop's power limits and fan curve, not
+          // how eagerly the processor speeds up; that is powerprofilesctl's,
+          // so its nearest profile is set first, and the mode after it,
+          // since powerprofilesctl writes a mode of its own.
           onChanged: function(value) {
-            if (/^[a-z-]+$/.test(value)) root.run("echo " + value + " > /sys/firmware/acpi/platform_profile")
+            if (!/^[a-z-]+$/.test(value)) return
+            var pace = { "low-power": "power-saver", "quiet": "power-saver", "balanced": "balanced",
+                         "balanced-performance": "performance", "performance": "performance" }[value]
+            root.run((pace ? "powerprofilesctl set " + pace + "; " : "")
+              + "echo " + value + " > /sys/firmware/acpi/platform_profile")
           }
         }
 

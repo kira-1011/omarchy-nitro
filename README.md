@@ -46,6 +46,10 @@ Balanced, Performance, Turbo. `--undo` takes it back. It applies to members of
 the `wheel` group, and is set again at every boot by a rule in
 `/etc/tmpfiles.d`.
 
+Each mode also sets the nearest `powerprofilesctl` profile, so the processor
+keeps pace with it: power-saver for Eco and Quiet, balanced for Balanced, and
+performance for Performance and Turbo.
+
 ### Fan control (optional)
 
 ```bash
@@ -115,9 +119,7 @@ asked.
 
 ## Limits
 
-- **Five performance modes need a one-time step**, described above. The
-  five-mode buttons were built against what the kernel reports and have not
-  been run with the permission in place.
+- **Five performance modes need a one-time step**, described above.
 - **One laptop.** Built and checked on a single AN515-58. The buttons were
   checked against what the system reports, not by a long soak under load.
 - **English only.**
