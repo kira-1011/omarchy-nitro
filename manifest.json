@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "kira.nitro",
   "name": "Nitro",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Kirubel Sentayehu",
   "description": "Temperatures, fan speeds, performance mode and fan control for the Acer Nitro AN515-58",
   "kinds": [
