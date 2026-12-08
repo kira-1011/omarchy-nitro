@@ -26,6 +26,9 @@ Panel {
   // The speed the slider is at, kept while it is being dragged.
   property int customSpeed: 50
   property bool sliderHeld: false
+  // How wide the row of five mode buttons wants to be. The buttons keep
+  // their natural width, so the panel widens to fit them.
+  property real modesWidth: 0
 
   readonly property string home: Quickshell.env("HOME")
   readonly property string statusScript: home + "/.config/omarchy/plugins/kira.nitro/status.sh"
@@ -158,7 +161,8 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: panel.loadedContent
-    contentWidth: panel.fittedContentWidth(Style.space(360))
+    contentWidth: panel.fittedContentWidth(Math.max(Style.space(360),
+      root.allModes ? Math.ceil(root.modesWidth) + panel.padding * 2 + Border.left(panel.borderSpec) + Border.right(panel.borderSpec) : 0))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(560))
 
     content: PanelKeyCatcher {
@@ -280,6 +284,8 @@ Panel {
           width: parent.width
           options: root.modeOptions
           value: root.reading.platform || ""
+          onImplicitWidthChanged: root.modesWidth = implicitWidth
+          Component.onCompleted: root.modesWidth = implicitWidth
           // The mode file sets the laptop's power limits and fan curve, not
           // how eagerly the processor speeds up; that is powerprofilesctl's,
           // so its nearest profile is set first, and the mode after it,
