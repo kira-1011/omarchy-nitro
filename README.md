@@ -3,11 +3,13 @@
 A bar panel for [Omarchy](https://omarchy.org) on the **Acer Nitro AN515-58**,
 in the spirit of the NitroSense app the laptop ships with on Windows:
 
-- CPU and system temperature
+- CPU and system temperature, and the GPU's while the card is awake
 - the speed of both fans
-- performance mode: Quiet, Balanced, Performance
+- performance mode: three of the laptop's modes as it comes, or all five
 - who drives the fans: the laptop itself, a temperature curve, full speed, or
   a speed you set
+
+![The panel: CPU, system and GPU temperature, both fan speeds, the performance mode, and the fan mode](docs/panel.png)
 
 It adds a fan icon to the top bar. Click it to open the panel.
 
@@ -27,6 +29,22 @@ It adds a fan icon to the top bar. Click it to open the panel.
 omarchy plugin add https://github.com/kira-1011/omarchy-nitro.git --enable
 omarchy restart shell
 ```
+
+### All five performance modes (optional)
+
+The kernel offers five modes for this laptop: low-power, quiet, balanced,
+balanced-performance, and performance. `powerprofilesctl` reaches three, and
+those are the three the panel offers as it comes. The others are set by
+writing to a file only root may write to. To let your user do that:
+
+```bash
+sudo ~/.config/omarchy/plugins/kira.nitro/tools/allow-all-modes.sh
+```
+
+The panel then offers all five, under the names Acer gives them: Eco, Quiet,
+Balanced, Performance, Turbo. `--undo` takes it back. It applies to members of
+the `wheel` group, and is set again at every boot by a rule in
+`/etc/tmpfiles.d`.
 
 ### Fan control (optional)
 
@@ -82,21 +100,24 @@ panel is open, and prints it as JSON:
 
 - temperatures and fan speeds from the kernel's `acer-wmi` and `coretemp`
   drivers, under `/sys/class/hwmon`
-- the performance mode from `powerprofilesctl`
+- the GPU's temperature from `nvidia-smi`, only while the card is awake
+- the performance mode from `powerprofilesctl`, and from the kernel's
+  `platform_profile`
 - the fan mode from whether `nbfc_service` is running and what it reports
 
 `Panel.qml` draws that, and runs `powerprofilesctl set`, `nbfc set`, and
 `systemctl start` or `stop` for `nbfc_service` when you choose something.
 
-Nothing reads the NVIDIA GPU. Asking it for its temperature would wake it
-every two seconds on a laptop that otherwise lets it sleep.
+A sleeping NVIDIA GPU is left asleep: asking it for its temperature would wake
+it every two seconds on a laptop that otherwise lets it rest, so the panel
+says "asleep" instead. While the card is awake, and the panel open, it is
+asked.
 
 ## Limits
 
-- **Three performance modes, not five.** The kernel offers low-power, quiet,
-  balanced, balanced-performance, and performance. `powerprofilesctl` reaches
-  three of them without root, and those are the three the panel offers.
-- **No GPU temperature**, for the reason above.
+- **Five performance modes need a one-time step**, described above. The
+  five-mode buttons were built against what the kernel reports and have not
+  been run with the permission in place.
 - **One laptop.** Built and checked on a single AN515-58. The buttons were
   checked against what the system reports, not by a long soak under load.
 - **English only.**

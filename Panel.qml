@@ -10,7 +10,7 @@ import qs.Commons as Commons
 // fans.
 //
 // The readings and the performance modes come from the kernel's own acer-wmi
-// driver. Fan control beyond that is nbfc's: the laptop drives its fans itself
+// driver, and the GPU's from NVIDIA's, asked only while the card is awake. Fan control beyond that is nbfc's: the laptop drives its fans itself
 // unless nbfc's service is running, so "Laptop" stops the service and the
 // other three start it. Stopping and starting it are the only things here that
 // ask for the password.
@@ -30,6 +30,12 @@ Panel {
   readonly property string home: Quickshell.env("HOME")
   readonly property string statusScript: home + "/.config/omarchy/plugins/kira.nitro/status.sh"
   readonly property string fanMode: reading.fanMode || "laptop"
+  // Whether every one of the kernel's performance modes can be set from here.
+  readonly property bool allModes: reading.platformWritable === true && (reading.platformChoices || []).length > 0
+  readonly property var modeNames: ({ "low-power": "Eco", "quiet": "Quiet", "balanced": "Balanced", "balanced-performance": "Performance", "performance": "Turbo" })
+  readonly property var modeOptions: (reading.platformChoices || []).map(function(choice) {
+    return { value: choice, label: root.modeNames[choice] || choice }
+  })
   readonly property color dim: Qt.darker(Commons.Color.popups.text, 1.5)
 
   function refresh() {
@@ -133,12 +139,15 @@ Panel {
           spacing: Style.spacing.md
 
           Repeater {
-            model: [["CPU", root.reading.cpuTemp], ["System", root.reading.systemTemp]]
+            id: temperatures
+            // The GPU has no reading while it sleeps, and is not woken for one.
+            model: [["CPU", root.reading.cpuTemp, ""], ["System", root.reading.systemTemp, ""],
+              ["GPU", root.reading.gpuAwake ? root.reading.gpuTemp : 0, root.reading.gpuAwake ? "" : "asleep"]]
 
             delegate: Column {
               required property var modelData
 
-              width: (column.width - Style.spacing.md) / 2
+              width: (column.width - Style.spacing.md * (temperatures.count - 1)) / temperatures.count
               spacing: Style.spacing.xxs
 
               Text {
@@ -151,8 +160,8 @@ Panel {
 
               Text {
                 textFormat: Text.PlainText
-                text: modelData[1] > 0 ? modelData[1] + " °C" : "—"
-                color: Commons.Color.popups.text
+                text: modelData[1] > 0 ? modelData[1] + " °C" : (modelData[2] || "—")
+                color: modelData[1] > 0 ? Commons.Color.popups.text : root.dim
                 font.family: Style.font.family
                 font.pixelSize: Style.font.display
               }
@@ -217,7 +226,21 @@ Panel {
 
         PanelSectionHeader { text: "Performance mode" }
 
+        // The kernel has five modes. All of them are offered once this user
+        // may set them (tools/allow-all-modes.sh), named as Acer names them;
+        // until then, the three that powerprofilesctl reaches.
         ButtonGroup {
+          visible: root.allModes
+          width: parent.width
+          options: root.modeOptions
+          value: root.reading.platform || ""
+          onChanged: function(value) {
+            if (/^[a-z-]+$/.test(value)) root.run("echo " + value + " > /sys/firmware/acpi/platform_profile")
+          }
+        }
+
+        ButtonGroup {
+          visible: !root.allModes
           width: parent.width
           options: [
             { value: "power-saver", label: "Quiet" },
@@ -226,6 +249,17 @@ Panel {
           ]
           value: root.reading.profile || ""
           onChanged: function(value) { root.run("powerprofilesctl set " + Util.shellQuote(value)) }
+        }
+
+        Text {
+          visible: !root.allModes && (root.reading.platformChoices || []).length > 3
+          width: parent.width
+          wrapMode: Text.WordWrap
+          textFormat: Text.PlainText
+          text: "The laptop has " + (root.reading.platformChoices || []).length + " modes. Run tools/allow-all-modes.sh once to set any of them from here."
+          color: root.dim
+          font.family: Style.font.family
+          font.pixelSize: Style.font.caption
         }
 
         PanelSeparator { width: parent.width }
