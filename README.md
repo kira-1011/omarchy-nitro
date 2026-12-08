@@ -9,7 +9,7 @@ in the spirit of the NitroSense app the laptop ships with on Windows:
 - who drives the fans: the laptop itself, a temperature curve, full speed, or
   a speed you set
 
-![The panel: CPU, system and GPU temperature, both fan speeds, the performance mode, and the fan mode](docs/panel.png)
+![The panel open under the bar's fan icon and temperature: CPU, system and GPU temperature, both fan speeds, the five performance modes, and the fan mode](docs/panel.png)
 
 It adds a fan icon to the top bar, with the processor's temperature beside it.
 Both turn the theme's alert colour at 85 °C and stay that way until it has
